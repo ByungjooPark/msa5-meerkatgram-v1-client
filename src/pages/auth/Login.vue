@@ -1,7 +1,12 @@
 <script setup>
 import { ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import loginValidator from '../../utils/validator/domain/auth/loginValidator';
+import myAxios from '../../api/myAxios';
+import { useAuthStore } from '../../store/useAuthStore';
+
+const authStore = useAuthStore(); // authStore 가져오기
+const router = useRouter();
 
 const loginForm = ref({
   email: '',
@@ -13,7 +18,7 @@ const validErrors = ref({
   password: '',
 });
 
-const handleSubmit = () => {
+const handleSubmit = async () => {
   // 유효성 검사
   validErrors.value.email = loginValidator.email(loginForm.value.email);
   validErrors.value.password = loginValidator.password(loginForm.value.password);
@@ -24,6 +29,14 @@ const handleSubmit = () => {
   }
 
   // 로그인 API 호출
+  try {
+    const response = await myAxios.post('/api/auth/login', loginForm.value);
+    authStore.setAuthState(response.data.payload.user, response.data.payload.accessToken);
+
+    router.replace('/posts'); // replace(): Web History를 남기지 않고 설정한 페이지로 이동
+  } catch(error) {
+    console.error(error);
+  }
 }
 </script>
 
