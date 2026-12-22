@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useAuthStore } from "../store/useAuthStore";
 
 const myAxios = axios.create({
   // Axios 호출 시, url 가장 앞에 내가 설정한 값을 접두사로 붙인다.
@@ -13,6 +14,19 @@ const myAxios = axios.create({
   withCredentials: true,
 });
 
-// TODO: 인터셉터 처리 22일에 진행
+// Request Interceptor
+myAxios.interceptors.request.use((config) => {
+  const authStore = useAuthStore();
+
+  // TODO: 엑세스 토큰이 만료 될 시, API 서버로의 요청이 모두 401 에러가 발생한다.
+  //   - 새로고침으로 해결은 되나, 유저의 편의성을 위해서 추후 처리 추가 필요
+
+  // 엑세스 토큰이 있으면 Header의 Authorization에 Bearer 토큰을 셋팅
+  if(authStore.accessToken) {
+    config.headers.Authorization = `Bearer ${authStore.accessToken}`;
+  }
+
+  return config;
+});
 
 export default myAxios;
