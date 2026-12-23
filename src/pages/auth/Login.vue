@@ -4,8 +4,10 @@ import { RouterLink, useRouter } from 'vue-router';
 import loginValidator from '../../utils/validator/domain/auth/loginValidator';
 import myAxios from '../../api/myAxios';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useErrorStore } from '../../store/useErrorStore';
 
 const authStore = useAuthStore(); // authStore 가져오기
+const errorStore = useErrorStore();
 const router = useRouter();
 
 const loginForm = ref({
@@ -35,7 +37,7 @@ const handleSubmit = async () => {
 
     router.replace('/posts'); // replace(): Web History를 남기지 않고 설정한 페이지로 이동
   } catch(error) {
-    console.error(error);
+    errorStore.openError(error);
   }
 }
 </script>

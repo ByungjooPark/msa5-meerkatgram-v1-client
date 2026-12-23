@@ -2,9 +2,11 @@
 import { RouterLink, useRouter } from 'vue-router';
 import { useAuthStore } from '../store/useAuthStore';
 import myAxios from '../api/myAxios';
+import { useErrorStore } from '../store/useErrorStore';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const errorStore = useErrorStore();
 
 const redirectLogin = () => {
   // URL을 히스토리 스택에 추가하고 해당 URL로 이동
@@ -20,13 +22,12 @@ const logout = async () => {
     await myAxios.post('/api/auth/logout');
     authStore.clearAuthStore();
   } catch(error) {
-    // 로그아웃 요청 전의 토큰 재발급이 실패하면 이미 로그아웃 상태이므로, 실패로 안내하지 않음
+    // 로그인이 만료되어 실패하면 이미 로그아웃 상태이므로, 실패로 안내하지 않음
     if(!authStore.isLoggedIn) {
       return;
     }
 
-    console.error(error);
-    alert('로그아웃 처리에 실패했습니다.');
+    errorStore.openError(error);
   }
 }
 

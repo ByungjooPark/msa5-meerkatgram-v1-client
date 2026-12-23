@@ -59,7 +59,7 @@ const routes = [
   // 에러 관련
   // ---------------
   {
-    path: '/errors',
+    path: '/:pathMatch(.*)*', // 위의 어떤 경로와도 일치하지 않는 모든 경로
     component: CustomError,
     meta: createRouteMeta(false, false),
   },

@@ -2,6 +2,9 @@
 import { onBeforeMount, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import myAxios from '../../api/myAxios';
+import { useErrorStore } from '../../store/useErrorStore';
+
+const errorStore = useErrorStore();
 
 const posts = ref([]);
 const nextPage = ref(0);
@@ -17,10 +20,8 @@ const getPagination = async () => {
     posts.value.push(...response.data.payload.posts);
     nextPage.value = response.data.payload.page + 1;
     hasNext.value = response.data.payload.hasNext;
-
-    console.log(response);
   } catch (error) {
-    console.error(error);
+    errorStore.openError(error);
   }
 }
 

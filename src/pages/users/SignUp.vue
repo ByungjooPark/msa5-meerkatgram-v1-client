@@ -3,8 +3,10 @@ import { ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import signUpValidator from '../../utils/validator/domain/user/signUpValidator';
 import myAxios from '../../api/myAxios';
+import { useErrorStore } from '../../store/useErrorStore';
 
 const router = useRouter();
+const errorStore = useErrorStore();
 
 const selectedFile = ref(null);
 const previewProfile = ref(null);
@@ -43,7 +45,7 @@ const handleSubmit = async () => {
     return;
   }
 
-  // API 호출 처리 속행
+  // API 호출 처리 속행 (파일 업로드가 실패하면 바로 catch로 이동하므로, 회원 가입 API는 호출되지 않음)
   try {
     // Form Data 생성
     const formData = new FormData();
@@ -59,17 +61,13 @@ const handleSubmit = async () => {
     // 파일 업로드 처리
     const response = await myAxios.post('/api/files/users/profiles', formData, config);
     signUpForm.value.profile = response.data.payload.fileUri;
-  } catch(error) {
-    console.error('프로필업로드API 에러', error);
-  }
 
-  // 회원 가입 API 호출
-  try {
+    // 회원 가입 API 호출
     await myAxios.post('/api/users/sign-up', signUpForm.value);
     alert('회원가입에 성공했습니다.');
     router.replace('/login');
   } catch(error) {
-    console.error('회원가입API 에러', error);
+    errorStore.openError(error);
   }
 }
 

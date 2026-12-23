@@ -46,6 +46,8 @@ myAxios.interceptors.request.use(async (config) => {
           router.replace({ path: '/login' });
         }
         const error = new Error('토큰 갱신 실패');
+        // 화면에서 백엔드의 에러와 같은 방법으로 처리할 수 있도록, 로그인 만료 코드를 설정
+        error.response = { data: { code: 'E04' } };
         return Promise.reject(error);
       }
     }
@@ -59,5 +61,28 @@ myAxios.interceptors.request.use(async (config) => {
 
   return config;
 });
+
+// Response Interceptor
+myAxios.interceptors.response.use(
+  // 성공하면 그대로 반환
+  (response) => response,
+  // 실패하면 로그인 만료(E02, E04)만 여기서 공통으로 처리하고, 에러는 요청한 화면의 catch로 전달
+  (error) => {
+    const code = error.response?.data?.code;
+    const url = error.config?.url;
+
+    // 토큰 재발급의 실패는 `authStore.reissue()`에서 처리
+    if(['E02', 'E04'].includes(code) && url !== AUTH_API.REISSUE_TOKEN) {
+      useAuthStore().clearAuthStore();
+
+      // 로그아웃은 로그인 화면으로 보내지 않음
+      if(url !== AUTH_API.LOGOUT) {
+        router.replace({ path: '/login' });
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export default myAxios;

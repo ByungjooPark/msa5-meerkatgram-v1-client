@@ -3,11 +3,13 @@ import { onBeforeMount, ref } from 'vue';
 import myAxios from '../../api/myAxios';
 import { useRoute } from 'vue-router';
 import { dateFormatToYYYYMMDDHHmm } from '../../utils/dateFormatter';
+import { useErrorStore } from '../../store/useErrorStore';
 import loadFailedImg from '../../assets/common/load-failed.png';
 
 // useRoute() : 현재 활성화 된 라우트 정보를 가져올 때 사용
 // useRouter() : 페이지 이동과 같은 네비게이션을 제어할 때 사용
 const route = useRoute();
+const errorStore = useErrorStore();
 
 /**
  * 작성자 정보 (게시글, 댓글 공용)
@@ -57,7 +59,7 @@ onBeforeMount(async () => {
     const response = await myAxios.get(`/api/posts/${id}`);
     post.value = response.data.payload;
   } catch(error) {
-    console.error(error);
+    errorStore.openError(error);
   }
 });
 
