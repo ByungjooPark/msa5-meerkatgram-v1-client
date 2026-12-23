@@ -29,14 +29,31 @@ export const useAuthStore = defineStore('authStore', () => {
     isLoggedIn.value = true;
   }
 
-  const reissue = async () => {
+  // 진행 중인 토큰 재발급 요청 (화면에 보여줄 값이 아니므로 ref로 만들지 않음)
+  let reissueRequest = null;
+
+  /**
+   * 토큰 재발급
+   *   - 리프레시 토큰은 한 번만 사용할 수 있으므로, 이미 진행 중이면 새로 요청하지 않고 같은 결과를 기다린다.
+   */
+  const reissue = () => {
+    if(!reissueRequest) {
+      reissueRequest = requestReissue().finally(() => {
+        reissueRequest = null;
+      });
+    }
+
+    return reissueRequest;
+  }
+
+  // 토큰 재발급 API 호출 (실패하면 예외를 던지지 않고, 로그아웃 상태로 변경)
+  const requestReissue = async () => {
     try {
       const response = await myAxios.post('/api/auth/reissue-token');
-      accessToken.value = response.data.payload.accessToken;
-      userInfo.value = response.data.payload.user;
-      isLoggedIn.value = true;
+      setAuthState(response.data.payload.user, response.data.payload.accessToken);
     } catch(error) {
       console.error(error);
+      clearAuthStore();
     } finally {
       isReissued.value = true;
     }

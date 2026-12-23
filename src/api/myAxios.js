@@ -2,6 +2,7 @@ import axios from "axios";
 import { useAuthStore } from "../store/useAuthStore";
 import { jwtDecode } from "jwt-decode";
 import dayjs from "dayjs";
+import router from "../router/router";
 
 const AUTH_API = {
   REISSUE_TOKEN: '/api/auth/reissue-token',
@@ -10,6 +11,10 @@ const AUTH_API = {
 
 const myAxios = axios.create({
   // Axios 호출 시, url 가장 앞에 내가 설정한 값을 접두사로 붙인다.
+  //    - 개발 환경: `.env`에 값을 설정하지 않는다. (`vite.config.js`의 프록시가 `/api` 요청을 백엔드로 전달)
+  //    - 배포 환경: 화면과 API 서버의 주소가 다르면 `.env`에 API 서버의 Origin을 설정 (끝에 `/` 없이)
+  //        예) VITE_API_SERVER_URL=https://api.example.com
+  //    - `VITE_`로 시작하는 값은 브라우저에 그대로 공개되므로, 비밀번호나 키를 넣지 않는다.
   baseURL: import.meta.env.VITE_API_SERVER_URL,
   // header 셋팅
   headers: {
@@ -47,7 +52,8 @@ myAxios.interceptors.request.use(async (config) => {
   }
 
   // 엑세스 토큰이 있으면 Header의 Authorization에 Bearer 토큰을 셋팅
-  if(authStore.accessToken) {
+  //    토큰 재발급 요청은 제외 (만료된 엑세스 토큰을 함께 보내면 백엔드의 필터가 401로 거부한다.)
+  if(config.url !== AUTH_API.REISSUE_TOKEN && authStore.accessToken) {
     config.headers.Authorization = `Bearer ${authStore.accessToken}`;
   }
 

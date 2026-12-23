@@ -5,7 +5,7 @@
  * @returns {string} 통과시 빈문자열(''), 실패시 에러메세지
  */
 export const email = (val) => {
-  const regex = /^(?=.{1,100}$)[0-9a-zA-Z](?!.*?[\-_.]{2})[a-zA-Z0-9\-_.]{2,63}@[0-9a-zA-Z](?!.*?[\-_.]{2})[a-zA-Z0-9\-_.]{2,63}\.[a-zA-Z]{2,10}$/;
+  const regex = /^(?=.{1,100}$)[0-9a-zA-Z](?!.*?[\-_.]{2})[a-zA-Z0-9\-_.+]{0,63}@[0-9a-zA-Z](?!.*?[\-_.]{2})[a-zA-Z0-9\-_.]{0,63}\.[a-zA-Z]{2,10}$/;
 
   // 값 존재 여부 체크
   if(!val) {
@@ -72,6 +72,10 @@ export const nickname = (val) => {
   return '';
 }
 
+// 업로드 가능한 이미지 확장자와 최대 용량 (백엔드의 `ImageType`, `max-file-size`와 같은 값으로 유지)
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+const IMAGE_MAX_SIZE = 10 * 1024 * 1024; // 10MB
+
 /**
  * 프로필 유효성 검사
  * @param {File} val 
@@ -80,6 +84,16 @@ export const nickname = (val) => {
 export const profile = (val) => {
   if(!val) {
     return '프로필은 필수입니다.';
+  }
+
+  // 파일명의 마지막 `.` 뒤의 글자를 확장자로 사용
+  const extension = val.name.split('.').pop().toLowerCase();
+  if(!IMAGE_EXTENSIONS.includes(extension)) {
+    return '프로필은 jpg, jpeg, png, gif, webp 파일만 업로드할 수 있습니다.';
+  }
+
+  if(val.size > IMAGE_MAX_SIZE) {
+    return '프로필은 10MB 이하의 파일만 업로드할 수 있습니다.';
   }
 
   return '';

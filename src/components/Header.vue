@@ -20,6 +20,11 @@ const logout = async () => {
     await myAxios.post('/api/auth/logout');
     authStore.clearAuthStore();
   } catch(error) {
+    // 로그아웃 요청 전의 토큰 재발급이 실패하면 이미 로그아웃 상태이므로, 실패로 안내하지 않음
+    if(!authStore.isLoggedIn) {
+      return;
+    }
+
     console.error(error);
     alert('로그아웃 처리에 실패했습니다.');
   }
