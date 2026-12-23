@@ -11,7 +11,8 @@ export const useAuthStore = defineStore('authStore', () => {
 
   // 2. Getters: State를 기반으로 계산된 파생 데이터
 
-  // 3. Actions: Stste를 변경하거나 비지니스 로직 처리를 담당하는 메소드
+  // 3. Actions: State를 변경하거나 비지니스 로직 처리를 담당하는 메소드
+  // 로그인 정보를 모두 비워 로그아웃 상태로 변경
   const clearAuthStore = () => {
     isLoggedIn.value = false;
     accessToken.value = '';
@@ -19,7 +20,7 @@ export const useAuthStore = defineStore('authStore', () => {
   }
 
   /**
-   * // 로그인 결과를 State에 저장하는 메소드
+   * 로그인 결과를 State에 저장하는 메소드
    * @param {Object} newUserInfo 
    * @param {string} newAccessToken 
    */
@@ -52,6 +53,7 @@ export const useAuthStore = defineStore('authStore', () => {
       const response = await myAxios.post('/api/auth/reissue-token');
       setAuthState(response.data.payload.user, response.data.payload.accessToken);
     } catch(error) {
+      // 로그인하지 않은 상태로 화면을 처음 열면 리프레시 토큰이 없어 실패하는 것이 정상
       console.error(error);
       clearAuthStore();
     } finally {

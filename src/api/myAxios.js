@@ -4,6 +4,8 @@ import { jwtDecode } from "jwt-decode";
 import dayjs from "dayjs";
 import router from "../router/router";
 
+// 인터셉터에서 따로 처리하는 API의 주소
+//    - 토큰 재발급 주소는 `useAuthStore.js`에도 있으므로, 바꿀 때 함께 변경할 것
 const AUTH_API = {
   REISSUE_TOKEN: '/api/auth/reissue-token',
   LOGOUT: '/api/auth/logout',
@@ -32,6 +34,7 @@ myAxios.interceptors.request.use(async (config) => {
 
   if(config.url !== AUTH_API.REISSUE_TOKEN && authStore.isLoggedIn) {
     // 엑세스 토큰 만료 확인
+    //    - 요청이 백엔드에 도착하는 사이에 만료되지 않도록, 만료 1분 전부터 재발급한다.
     const claims = jwtDecode(authStore.accessToken);
     const now = dayjs().unix();
     const expTime = dayjs.unix(claims.exp).add(-1, 'minute').unix();
