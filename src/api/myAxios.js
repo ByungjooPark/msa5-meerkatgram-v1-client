@@ -1,5 +1,12 @@
 import axios from "axios";
 import { useAuthStore } from "../store/useAuthStore";
+import { jwtDecode } from "jwt-decode";
+import dayjs from "dayjs";
+
+const AUTH_API = {
+  REISSUE_TOKEN: '/api/auth/reissue-token',
+  LOGOUT: '/api/auth/logout',
+};
 
 const myAxios = axios.create({
   // Axios 호출 시, url 가장 앞에 내가 설정한 값을 접두사로 붙인다.
@@ -15,11 +22,29 @@ const myAxios = axios.create({
 });
 
 // Request Interceptor
-myAxios.interceptors.request.use((config) => {
+myAxios.interceptors.request.use(async (config) => {
   const authStore = useAuthStore();
 
-  // TODO: 엑세스 토큰이 만료 될 시, API 서버로의 요청이 모두 401 에러가 발생한다.
-  //   - 새로고침으로 해결은 되나, 유저의 편의성을 위해서 추후 처리 추가 필요
+  if(config.url !== AUTH_API.REISSUE_TOKEN && authStore.isLoggedIn) {
+    // 엑세스 토큰 만료 확인
+    const claims = jwtDecode(authStore.accessToken);
+    const now = dayjs().unix();
+    const expTime = dayjs.unix(claims.exp).add(-1, 'minute').unix();
+
+    if(now >= expTime) {
+      await authStore.reissue();
+
+      // 갱신에 실패하면 원래 요청을 보내지 않는다
+      if(!authStore.isLoggedIn) {
+        // 로그아웃은 로그인 화면으로 보내지 않고 로그아웃 처리를 이어 감
+        if(config.url !== AUTH_API.LOGOUT) {
+          router.replace({ path: '/login' });
+        }
+        const error = new Error('토큰 갱신 실패');
+        return Promise.reject(error);
+      }
+    }
+  }
 
   // 엑세스 토큰이 있으면 Header의 Authorization에 Bearer 토큰을 셋팅
   if(authStore.accessToken) {
